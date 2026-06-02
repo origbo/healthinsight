@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HealthInsight — My Profile</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --bg:#0b0e17;--surface:#111827;--card:#161e2e;--card2:#1a2338;--border:#1f2d45;--accent:#3b9eff;--accent2:#e07b54;--green:#4ade80;--purple:#a78bfa;--yellow:#fbbf24;--red:#f87171;--text:#e8edf5;--muted:#6b7ea8;--font-head:'Syne',sans-serif;--font-body:'DM Sans',sans-serif;--sidebar-w:240px; }
+    body { background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh;display:flex; }
+    .sidebar { width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:24px 0;position:fixed;top:0;left:0;height:100vh;z-index:100; }
+    .sidebar-logo { font-family:var(--font-head);font-size:1.3rem;font-weight:800;color:var(--accent);padding:0 20px 24px;border-bottom:1px solid var(--border);margin-bottom:16px; }
+    .sidebar-logo span { color:var(--accent2); }
+    .nav-section-label { font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;padding:10px 20px 6px; }
+    .nav-item { display:flex;align-items:center;gap:10px;padding:11px 20px;color:var(--muted);cursor:pointer;transition:all 0.15s;border-left:3px solid transparent;font-size:0.9rem;font-weight:500;text-decoration:none; }
+    .nav-item:hover { background:rgba(59,158,255,0.06);color:var(--text); }
+    .nav-item.active { color:var(--accent);border-left-color:var(--accent);background:rgba(59,158,255,0.08); }
+    .nav-item .icon { font-size:1.1rem;width:22px;text-align:center; }
+    .sidebar-footer { margin-top:auto;padding:16px 20px;border-top:1px solid var(--border); }
+    .user-mini { display:flex;align-items:center;gap:10px; }
+    .user-mini-avatar { width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:0.8rem;font-weight:700;color:#fff;flex-shrink:0; }
+    .user-mini-info strong { display:block;font-size:0.85rem;color:var(--text);font-weight:600; }
+    .user-mini-info span { font-size:0.72rem;color:var(--muted); }
+    .logout-btn { margin-left:auto;background:var(--card2);border:1px solid var(--border);color:var(--muted);cursor:pointer;font-family:var(--font-body);font-size:0.72rem;font-weight:700;padding:6px 10px;border-radius:8px;white-space:nowrap;transition:color 0.15s,border-color 0.15s; }
+    .logout-btn:hover { color:var(--red); border-color:rgba(248,113,113,0.35); }
+    .main { margin-left:var(--sidebar-w);flex:1;padding:30px;overflow-x:hidden; }
+    .card { background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:20px; }
+    .card-title { font-family:var(--font-head);font-size:1rem;font-weight:700;margin-bottom:16px; }
+    .profile-hero { display:flex;gap:24px;align-items:center;margin-bottom:28px; }
+    .profile-avatar-big { width:90px;height:90px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:2rem;font-weight:800;color:#fff;flex-shrink:0; }
+    .profile-hero-info h2 { font-family:var(--font-head);font-size:1.6rem;font-weight:800;letter-spacing:-0.5px; }
+    .profile-hero-info p { color:var(--muted);margin-top:4px; }
+    .profile-tags { display:flex;gap:8px;margin-top:10px;flex-wrap:wrap; }
+    .tag { padding:4px 12px;background:rgba(59,158,255,0.1);border:1px solid rgba(59,158,255,0.2);border-radius:20px;font-size:0.78rem;color:var(--accent); }
+    .stats-3col { display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px; }
+    .stat-box { background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center; }
+    .stat-box .val { font-family:var(--font-head);font-size:1.5rem;font-weight:800;color:var(--accent); }
+    .stat-box .lbl { font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-top:4px; }
+    .info-grid { display:grid;grid-template-columns:1fr 1fr;gap:12px; }
+    .info-item { padding:14px;background:var(--card2);border-radius:10px;border:1px solid var(--border); }
+    .info-item .info-lbl { font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:4px; }
+    .info-item .info-val { font-size:0.95rem;font-weight:500; }
+    .vitals-row { display:flex;gap:12px; }
+    .vital { flex:1;padding:16px;background:var(--card2);border-radius:12px;border:1px solid var(--border);text-align:center; }
+    .vital .v { font-family:var(--font-head);font-size:1.2rem;font-weight:700; }
+    .vital .l { font-size:0.72rem;color:var(--muted);margin-top:4px; }
+  </style>
+</head>
+<body>
+<nav class="sidebar">
+  <div class="sidebar-logo">Health<span>Insight</span></div>
+  <div class="nav-section-label">Main</div>
+  <a class="nav-item" href="dashboard.html"><span class="icon">📊</span> Dashboard</a>
+  <a class="nav-item" href="analytics.html"><span class="icon">🔍</span> Analytics</a>
+  <a class="nav-item" href="patterns.html"><span class="icon">🧠</span> AI Patterns</a>
+  <div class="nav-section-label">Health</div>
+  <a class="nav-item" href="lifestyle.html"><span class="icon">🏃</span> Lifestyle Log</a>
+  <a class="nav-item" href="reports.html"><span class="icon">📋</span> Reports</a>
+  <div class="nav-section-label">Tools</div>
+  <a class="nav-item" href="devices.html"><span class="icon">📱</span> Device QR</a>
+  <a class="nav-item" href="admin.html" id="nav-admin" style="display:none"><span class="icon">🛡️</span> Admin</a>
+  <div class="nav-section-label">Account</div>
+  <a class="nav-item active" href="profile.html"><span class="icon">👤</span> My Profile</a>
+  <a class="nav-item" href="settings.html"><span class="icon">⚙️</span> Settings</a>
+  <div class="sidebar-footer">
+    <div class="user-mini">
+      <div class="user-mini-avatar" id="sidebar-avatar"></div>
+      <div class="user-mini-info"><strong id="sidebar-name"></strong><span id="sidebar-goal"></span></div>
+      <button class="logout-btn" type="button" onclick="handleLogout()">Sign out</button>
+    </div>
+  </div>
+</nav>
+
+<main class="main">
+  <div class="profile-hero">
+    <div class="profile-avatar-big" id="profile-avatar"></div>
+    <div class="profile-hero-info">
+      <h2 id="profile-name"></h2>
+      <p id="profile-email"></p>
+      <div class="profile-tags" id="profile-tags"></div>
+    </div>
+  </div>
+
+  <div class="stats-3col" id="stats-3col"></div>
+
+  <div class="card">
+    <div class="card-title">👤 Personal Information</div>
+    <div class="info-grid" id="info-grid"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🩺 Clinical Vitals</div>
+    <div class="vitals-row" id="vitals-row"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🎯 Health Goals & Progress</div>
+    <div id="goals-section"></div>
+  </div>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/users.js"></script>
+<script>
+  (async () => {
+  const user = await requireAuth('login.html');
+  if (!user) return;
+  const { week } = await apiGetWeek();
+  const hd = {
+    steps: week.map(r => r.steps),
+    sleep: week.map(r => r.sleep_hrs),
+    heartRate: week.map(r => r.heart_rate),
+    calories: week.map(r => r.calories),
+    water: week.map(r => r.water_l),
+    stress: week.map(r => r.stress),
+  };
+
+  document.getElementById('sidebar-avatar').textContent = user.avatar;
+  document.getElementById('sidebar-avatar').style.background = user.avatarColor;
+  document.getElementById('sidebar-name').textContent = user.name.split(' ')[0];
+  document.getElementById('sidebar-goal').textContent = user.goal;
+  if (isAdminUser(user)) document.getElementById('nav-admin').style.display = '';
+  async function handleLogout() { await logoutUser(); window.location.href = 'index.html'; }
+
+  document.getElementById('profile-avatar').textContent = user.avatar;
+  document.getElementById('profile-avatar').style.background = user.avatarColor;
+  document.getElementById('profile-name').textContent = user.name;
+  document.getElementById('profile-email').textContent = user.email;
+
+  const tags = [user.goal, user.gender, `Age ${user.age}`, `Joined ${user.joined}`];
+  document.getElementById('profile-tags').innerHTML = tags.map(t => `<span class="tag">${t}</span>`).join('');
+
+  const avg = arr => arr.reduce((a,b)=>a+b,0)/arr.length;
+  const avgSteps = Math.round(avg(hd.steps));
+  const avgSleep = avg(hd.sleep).toFixed(1);
+  const avgHR = Math.round(avg(hd.heartRate));
+
+  const stats = [
+    { val: avgSteps.toLocaleString(), lbl: 'Avg Daily Steps' },
+    { val: avgSleep + ' hrs', lbl: 'Avg Sleep' },
+    { val: avgHR + ' BPM', lbl: 'Resting Heart Rate' },
+  ];
+  document.getElementById('stats-3col').innerHTML = stats.map(s => `<div class="stat-box"><div class="val">${s.val}</div><div class="lbl">${s.lbl}</div></div>`).join('');
+
+  const bmi = hd.bmi || (user.weight / ((user.height/100)**2)).toFixed(1);
+  const info = [
+    { lbl: 'Full Name', val: user.name },
+    { lbl: 'Email', val: user.email },
+    { lbl: 'Age', val: user.age + ' years' },
+    { lbl: 'Gender', val: user.gender },
+    { lbl: 'Height', val: user.height + ' cm' },
+    { lbl: 'Weight', val: user.weight + ' kg' },
+    { lbl: 'BMI', val: bmi + ' (' + (bmi < 18.5 ? 'Underweight' : bmi < 25 ? 'Normal' : bmi < 30 ? 'Overweight' : 'Obese') + ')' },
+    { lbl: 'Primary Goal', val: user.goal },
+  ];
+  document.getElementById('info-grid').innerHTML = info.map(i => `<div class="info-item"><div class="info-lbl">${i.lbl}</div><div class="info-val">${i.val}</div></div>`).join('');
+
+  const vitals = [
+    { v: hd.bloodPressure || '120/80', l: 'Blood Pressure' },
+    { v: (hd.bloodOxygen || 98) + '%', l: 'Blood Oxygen (SpO₂)' },
+    { v: avgHR + ' BPM', l: 'Resting Heart Rate' },
+    { v: bmi, l: 'BMI Score' },
+  ];
+  document.getElementById('vitals-row').innerHTML = vitals.map(v => `<div class="vital"><div class="v">${v.v}</div><div class="l">${v.l}</div></div>`).join('');
+
+  // Goals
+  const goalItems = [
+    { label: 'Daily Steps (Goal: 8,000)', current: avgSteps, target: 8000, unit: 'steps', color: '#4ade80' },
+    { label: 'Sleep Duration (Goal: 7 hrs)', current: parseFloat(avgSleep), target: 7, unit: 'hrs', color: '#a78bfa' },
+    { label: 'Hydration (Goal: 2.0 L)', current: parseFloat(avg(hd.water).toFixed(1)), target: 2, unit: 'L', color: '#3b9eff' },
+  ];
+
+  const goalsSection = document.getElementById('goals-section');
+  goalsSection.innerHTML = goalItems.map(g => {
+    const pct = Math.min(100, Math.round((g.current/g.target)*100));
+    return `
+      <div style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+          <span style="font-size:0.85rem">${g.label}</span>
+          <span style="font-size:0.85rem;color:var(--muted)">${g.current} / ${g.target} ${g.unit} (${pct}%)</span>
+        </div>
+        <div style="height:8px;background:var(--border);border-radius:4px;overflow:hidden">
+          <div style="height:100%;width:${pct}%;background:${g.color};border-radius:4px;transition:width 1s"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+  })();
+</script>
+</body>
+</html>

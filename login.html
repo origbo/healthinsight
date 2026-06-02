@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HealthInsight — Log in</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0b0e17;
+      --surface: #111827;
+      --card: #161e2e;
+      --border: #1f2d45;
+      --accent: #3b9eff;
+      --accent2: #e07b54;
+      --text: #e8edf5;
+      --muted: #6b7ea8;
+      --font-head: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      display: flex;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+    .left-panel {
+      flex: 1;
+      background: linear-gradient(145deg, #0d1520 0%, #0b1930 50%, #071020 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 60px;
+      position: relative;
+      overflow: hidden;
+    }
+    .left-panel::before {
+      content: '';
+      position: absolute;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(59,158,255,0.12) 0%, transparent 70%);
+      top: -100px; left: -100px;
+      border-radius: 50%;
+    }
+    .logo {
+      font-family: var(--font-head);
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.5px;
+      margin-bottom: 60px;
+      position: relative;
+      z-index: 1;
+      text-decoration: none;
+    }
+    .logo span { color: var(--accent2); }
+    .hero-text { position: relative; z-index: 1; }
+    .hero-text h1 {
+      font-family: var(--font-head);
+      font-size: clamp(2.2rem, 4vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 20px;
+      letter-spacing: -1.5px;
+    }
+    .hero-text h1 em {
+      font-style: normal;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-text p {
+      font-size: 1.05rem;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 420px;
+      margin-bottom: 50px;
+      font-weight: 300;
+    }
+    .stats-row { display: flex; gap: 30px; position: relative; z-index: 1; }
+    .stat-item { display: flex; flex-direction: column; }
+    .stat-item strong {
+      font-family: var(--font-head);
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -1px;
+    }
+    .stat-item span {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .right-panel {
+      width: 480px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 60px 50px;
+      border-left: 1px solid var(--border);
+      min-height: 100vh;
+      overflow-y: auto;
+    }
+    .form-header { margin-bottom: 28px; }
+    .form-header h2 {
+      font-family: var(--font-head);
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 8px;
+    }
+    .form-header p { color: var(--muted); font-size: 0.9rem; }
+    .form-links { margin-top: 18px; font-size: 0.88rem; color: var(--muted); line-height: 1.6; }
+    .form-links a { color: var(--accent); text-decoration: none; }
+    .form-links a:hover { text-decoration: underline; }
+    .form-group { margin-bottom: 18px; }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 7px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    input {
+      width: 100%;
+      padding: 13px 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59,158,255,0.15);
+    }
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--accent), #1a7fe8);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-family: var(--font-head);
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .btn-submit:hover { opacity: 0.95; }
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 22px 0;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .demo-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .demo-section p { font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; text-align: center; }
+    .demo-users { display: flex; flex-direction: column; gap: 8px; }
+    .demo-user-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      color: var(--text);
+      font-family: var(--font-body);
+    }
+    .demo-user-btn:hover { border-color: var(--accent); background: rgba(59,158,255,0.06); }
+    .demo-avatar {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-head);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .demo-user-info strong { display: block; font-size: 0.85rem; font-weight: 500; }
+    .demo-user-info span { font-size: 0.75rem; color: var(--muted); }
+    .error-msg {
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.3);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: #f87171;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+    @media (max-width: 900px) {
+      .left-panel { display: none; }
+      .right-panel { width: 100%; border-left: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="left-panel">
+  <a class="logo" href="index.html">Health<span>Insight</span></a>
+  <div class="hero-text">
+    <h1>Welcome <br/><em>back</em></h1>
+    <p>Sign in to view your dashboard, analytics, and live health metrics.</p>
+    <div class="stats-row">
+      <div class="stat-item"><strong>5+</strong><span>Metrics</span></div>
+      <div class="stat-item"><strong>Live</strong><span>Updates</span></div>
+      <div class="stat-item"><strong>7-day</strong><span>Trends</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="right-panel">
+  <div class="form-header">
+    <h2>Log in</h2>
+    <p>Enter your email and password</p>
+  </div>
+
+  <div class="error-msg" id="login-error">Invalid email or password. Try a demo account below.</div>
+  <div class="form-group">
+    <label>Email</label>
+    <input type="email" id="login-email" placeholder="you@example.com"/>
+  </div>
+  <div class="form-group">
+    <label>Password</label>
+    <input type="password" id="login-password" placeholder="••••••••"/>
+  </div>
+  <button class="btn-submit" type="button" onclick="handleLogin()">Log in</button>
+
+  <div class="form-links">
+    <a href="index.html">← Back to home</a><br/>
+    Need an account? <a href="signup.html">Sign up</a>
+  </div>
+
+  <div class="divider">or try a demo account</div>
+  <div class="demo-section">
+    <p>Click a user to sign in</p>
+    <div class="demo-users" id="demo-users-list"></div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/users.js"></script>
+<script>
+  (async () => {
+    const u = await getCurrentUser();
+    if (u) window.location.href = 'dashboard.html';
+  })();
+
+  const list = document.getElementById('demo-users-list');
+  DEMO_USERS.forEach(u => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'demo-user-btn';
+    btn.innerHTML = `
+      <div class="demo-avatar" style="background:${u.avatarColor}">${u.avatar}</div>
+      <div class="demo-user-info">
+        <strong>${u.name}</strong>
+        <span>${u.goal} · ${u.email}</span>
+      </div>
+    `;
+    btn.onclick = () => quickLogin(u.email, u.password);
+    list.appendChild(btn);
+  });
+
+  function quickLogin(email, password) {
+    document.getElementById('login-email').value = email;
+    document.getElementById('login-password').value = password;
+    handleLogin();
+  }
+
+  async function handleLogin() {
+    const email = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value.trim();
+    const errEl = document.getElementById('login-error');
+    errEl.style.display = 'none';
+    let user = null;
+    try { user = await loginUser(email, password); } catch { user = null; }
+    if (user) window.location.href = 'dashboard.html';
+    else errEl.style.display = 'block';
+  }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
+</script>
+</body>
+</html>

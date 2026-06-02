@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HealthInsight — Lifestyle Log</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --bg:#0b0e17;--surface:#111827;--card:#161e2e;--card2:#1a2338;--border:#1f2d45;--accent:#3b9eff;--accent2:#e07b54;--green:#4ade80;--purple:#a78bfa;--yellow:#fbbf24;--red:#f87171;--text:#e8edf5;--muted:#6b7ea8;--font-head:'Syne',sans-serif;--font-body:'DM Sans',sans-serif;--sidebar-w:240px; }
+    body { background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh;display:flex; }
+    .sidebar { width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:24px 0;position:fixed;top:0;left:0;height:100vh;z-index:100; }
+    .sidebar-logo { font-family:var(--font-head);font-size:1.3rem;font-weight:800;color:var(--accent);padding:0 20px 24px;border-bottom:1px solid var(--border);margin-bottom:16px; }
+    .sidebar-logo span { color:var(--accent2); }
+    .nav-section-label { font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;padding:10px 20px 6px; }
+    .nav-item { display:flex;align-items:center;gap:10px;padding:11px 20px;color:var(--muted);cursor:pointer;transition:all 0.15s;border-left:3px solid transparent;font-size:0.9rem;font-weight:500;text-decoration:none; }
+    .nav-item:hover { background:rgba(59,158,255,0.06);color:var(--text); }
+    .nav-item.active { color:var(--accent);border-left-color:var(--accent);background:rgba(59,158,255,0.08); }
+    .nav-item .icon { font-size:1.1rem;width:22px;text-align:center; }
+    .sidebar-footer { margin-top:auto;padding:16px 20px;border-top:1px solid var(--border); }
+    .user-mini { display:flex;align-items:center;gap:10px; }
+    .user-mini-avatar { width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:0.8rem;font-weight:700;color:#fff;flex-shrink:0; }
+    .user-mini-info strong { display:block;font-size:0.85rem;color:var(--text);font-weight:600; }
+    .user-mini-info span { font-size:0.72rem;color:var(--muted); }
+    .logout-btn { margin-left:auto;background:var(--card2);border:1px solid var(--border);color:var(--muted);cursor:pointer;font-family:var(--font-body);font-size:0.72rem;font-weight:700;padding:6px 10px;border-radius:8px;white-space:nowrap;transition:color 0.15s,border-color 0.15s; }
+    .logout-btn:hover { color:var(--red); border-color:rgba(248,113,113,0.35); }
+    .main { margin-left:var(--sidebar-w);flex:1;padding:30px;overflow-x:hidden; }
+    .page-header { margin-bottom:28px; }
+    .page-header h1 { font-family:var(--font-head);font-size:1.6rem;font-weight:800;letter-spacing:-0.5px; }
+    .page-header p { color:var(--muted);font-size:0.85rem;margin-top:4px; }
+    .log-grid { display:grid;grid-template-columns:1fr 1fr;gap:20px; }
+    .card { background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px; }
+    .card-title { font-family:var(--font-head);font-size:1rem;font-weight:700;margin-bottom:16px; }
+    .form-group { margin-bottom:14px; }
+    label { display:block;font-size:0.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px; }
+    input[type="number"], input[type="text"], input[type="date"], select, textarea {
+      width:100%;padding:11px 14px;background:var(--card2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:var(--font-body);font-size:0.9rem;outline:none;transition:border-color 0.2s;
+    }
+    input:focus, select:focus, textarea:focus { border-color:var(--accent); }
+    textarea { resize:vertical;min-height:80px; }
+    .range-wrap { display:flex;align-items:center;gap:12px; }
+    input[type="range"] { flex:1;accent-color:var(--accent); }
+    .range-val { font-family:var(--font-head);font-size:1rem;font-weight:700;color:var(--accent);min-width:24px;text-align:center; }
+    .btn-log { width:100%;padding:12px;background:linear-gradient(135deg,var(--accent),#1a7fe8);border:none;border-radius:10px;color:#fff;font-family:var(--font-head);font-size:0.95rem;font-weight:700;cursor:pointer;margin-top:6px;transition:opacity 0.2s; }
+    .btn-log:hover { opacity:0.9; }
+    .log-entry { display:flex;gap:14px;padding:12px;background:var(--card2);border-radius:10px;margin-bottom:8px;border:1px solid var(--border); }
+    .log-entry-date { font-size:0.75rem;color:var(--muted);flex-shrink:0;width:80px; }
+    .log-entry-data { flex:1; }
+    .log-entry-data strong { display:block;font-size:0.85rem;margin-bottom:4px; }
+    .log-entry-data span { font-size:0.78rem;color:var(--muted); }
+    .log-entries { max-height:400px;overflow-y:auto; }
+    .success-msg { background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.3);border-radius:8px;padding:10px 14px;color:var(--green);font-size:0.85rem;margin-bottom:12px;display:none; }
+  </style>
+</head>
+<body>
+<nav class="sidebar">
+  <div class="sidebar-logo">Health<span>Insight</span></div>
+  <div class="nav-section-label">Main</div>
+  <a class="nav-item" href="dashboard.html"><span class="icon">📊</span> Dashboard</a>
+  <a class="nav-item" href="analytics.html"><span class="icon">🔍</span> Analytics</a>
+  <a class="nav-item" href="patterns.html"><span class="icon">🧠</span> AI Patterns</a>
+  <div class="nav-section-label">Health</div>
+  <a class="nav-item active" href="lifestyle.html"><span class="icon">🏃</span> Lifestyle Log</a>
+  <a class="nav-item" href="reports.html"><span class="icon">📋</span> Reports</a>
+  <div class="nav-section-label">Tools</div>
+  <a class="nav-item" href="devices.html"><span class="icon">📱</span> Device QR</a>
+  <a class="nav-item" href="admin.html" id="nav-admin" style="display:none"><span class="icon">🛡️</span> Admin</a>
+  <div class="nav-section-label">Account</div>
+  <a class="nav-item" href="profile.html"><span class="icon">👤</span> My Profile</a>
+  <a class="nav-item" href="settings.html"><span class="icon">⚙️</span> Settings</a>
+  <div class="sidebar-footer">
+    <div class="user-mini">
+      <div class="user-mini-avatar" id="sidebar-avatar"></div>
+      <div class="user-mini-info"><strong id="sidebar-name"></strong><span id="sidebar-goal"></span></div>
+      <button class="logout-btn" type="button" onclick="handleLogout()">Sign out</button>
+    </div>
+  </div>
+</nav>
+
+<main class="main">
+  <div class="page-header">
+    <h1>🏃 Lifestyle Log</h1>
+    <p>Manually record your daily health data for ANN analysis</p>
+  </div>
+
+  <div class="log-grid">
+    <!-- Log Form -->
+    <div class="card">
+      <div class="card-title">📝 Log Today's Data</div>
+      <div class="success-msg" id="success-msg">✅ Entry logged! ANN will analyze shortly.</div>
+      
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="log-date"/>
+      </div>
+      <div class="form-group">
+        <label>Steps Taken</label>
+        <input type="number" id="log-steps" placeholder="e.g. 8500" min="0" max="50000"/>
+      </div>
+      <div class="form-group">
+        <label>Sleep Duration (hours)</label>
+        <input type="number" id="log-sleep" placeholder="e.g. 7.5" min="0" max="24" step="0.1"/>
+      </div>
+      <div class="form-group">
+        <label>Resting Heart Rate (BPM)</label>
+        <input type="number" id="log-hr" placeholder="e.g. 72" min="40" max="120"/>
+      </div>
+      <div class="form-group">
+        <label>Calories Consumed</label>
+        <input type="number" id="log-cal" placeholder="e.g. 2000" min="0"/>
+      </div>
+      <div class="form-group">
+        <label>Water Intake (Litres)</label>
+        <input type="number" id="log-water" placeholder="e.g. 2.0" min="0" max="10" step="0.1"/>
+      </div>
+      <div class="form-group">
+        <label>Stress Level: <span id="stress-display">5</span>/10</label>
+        <div class="range-wrap">
+          <span style="font-size:0.8rem;color:var(--green)">Low</span>
+          <input type="range" id="log-stress" min="1" max="10" value="5" oninput="document.getElementById('stress-display').textContent=this.value"/>
+          <span style="font-size:0.8rem;color:var(--red)">High</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Notes / Mood</label>
+        <textarea id="log-notes" placeholder="How are you feeling today? Any notable events?"></textarea>
+      </div>
+      <button class="btn-log" onclick="saveLog()">Save to Health Log →</button>
+    </div>
+
+    <!-- Log History -->
+    <div class="card">
+      <div class="card-title">📅 Recent Log Entries</div>
+      <div class="log-entries" id="log-entries">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/users.js"></script>
+<script>
+  (async () => {
+  const user = await requireAuth('login.html');
+  if (!user) return;
+  document.getElementById('sidebar-avatar').textContent = user.avatar;
+  document.getElementById('sidebar-avatar').style.background = user.avatarColor;
+  document.getElementById('sidebar-name').textContent = user.name.split(' ')[0];
+  document.getElementById('sidebar-goal').textContent = user.goal;
+  if (isAdminUser(user)) document.getElementById('nav-admin').style.display = '';
+  window.handleLogout = async function handleLogout() { await logoutUser(); window.location.href = 'index.html'; }
+
+  // Set today's date
+  document.getElementById('log-date').valueAsDate = new Date();
+
+  async function renderLogs() {
+    const { week } = await apiGetWeek();
+    const logs = (week || []).map(r => ({
+      date: r.day,
+      steps: r.steps,
+      sleep: r.sleep_hrs,
+      hr: r.heart_rate,
+      calories: r.calories,
+      water: r.water_l,
+      stress: r.stress,
+      notes: ''
+    }));
+    const container = document.getElementById('log-entries');
+    if (logs.length === 0) {
+      container.innerHTML = `<div style="text-align:center;color:var(--muted);padding:40px 20px;font-size:0.85rem">No entries yet. Log your first day above! 📋</div>`;
+      return;
+    }
+    container.innerHTML = logs.slice().reverse().map(l => `
+      <div class="log-entry">
+        <div class="log-entry-date">${l.date}</div>
+        <div class="log-entry-data">
+          <strong>🏃 ${parseInt(l.steps).toLocaleString()} steps · 😴 ${l.sleep} hrs · ❤️ ${l.hr} BPM</strong>
+          <span>💧 ${l.water}L · 🔥 ${parseInt(l.calories).toLocaleString()} kcal · Stress: ${l.stress}/10</span>
+          ${l.notes ? `<span style="display:block;margin-top:4px;font-style:italic">"${l.notes}"</span>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  await renderLogs();
+
+  async function saveLog() {
+    const entry = {
+      date: document.getElementById('log-date').value,
+      steps: document.getElementById('log-steps').value || 0,
+      sleep: document.getElementById('log-sleep').value || 0,
+      hr: document.getElementById('log-hr').value || 0,
+      calories: document.getElementById('log-cal').value || 0,
+      water: document.getElementById('log-water').value || 0,
+      stress: document.getElementById('log-stress').value,
+      notes: document.getElementById('log-notes').value,
+    };
+
+    await apiLogDay({
+      day: entry.date,
+      steps: Number(entry.steps),
+      sleep_hrs: Number(entry.sleep),
+      heart_rate: Number(entry.hr),
+      calories: Number(entry.calories),
+      water_l: Number(entry.water),
+      stress: Number(entry.stress),
+      note: entry.notes
+    });
+    await renderLogs();
+
+    document.getElementById('success-msg').style.display = 'block';
+    setTimeout(() => { document.getElementById('success-msg').style.display = 'none'; }, 3000);
+
+    // Reset form
+    ['log-steps','log-sleep','log-hr','log-cal','log-water','log-notes'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('log-stress').value = 5;
+    document.getElementById('stress-display').textContent = '5';
+  }
+  window.saveLog = saveLog;
+  })();
+</script>
+</body>
+</html>

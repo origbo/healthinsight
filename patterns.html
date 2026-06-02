@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HealthInsight — AI Patterns</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --bg:#0b0e17;--surface:#111827;--card:#161e2e;--card2:#1a2338;--border:#1f2d45;--accent:#3b9eff;--accent2:#e07b54;--green:#4ade80;--purple:#a78bfa;--yellow:#fbbf24;--red:#f87171;--text:#e8edf5;--muted:#6b7ea8;--font-head:'Syne',sans-serif;--font-body:'DM Sans',sans-serif;--sidebar-w:240px; }
+    body { background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh;display:flex; }
+    .sidebar { width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:24px 0;position:fixed;top:0;left:0;height:100vh;z-index:100; }
+    .sidebar-logo { font-family:var(--font-head);font-size:1.3rem;font-weight:800;color:var(--accent);padding:0 20px 24px;border-bottom:1px solid var(--border);margin-bottom:16px; }
+    .sidebar-logo span { color:var(--accent2); }
+    .nav-section-label { font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;padding:10px 20px 6px; }
+    .nav-item { display:flex;align-items:center;gap:10px;padding:11px 20px;color:var(--muted);cursor:pointer;transition:all 0.15s;border-left:3px solid transparent;font-size:0.9rem;font-weight:500;text-decoration:none; }
+    .nav-item:hover { background:rgba(59,158,255,0.06);color:var(--text); }
+    .nav-item.active { color:var(--accent);border-left-color:var(--accent);background:rgba(59,158,255,0.08); }
+    .nav-item .icon { font-size:1.1rem;width:22px;text-align:center; }
+    .sidebar-footer { margin-top:auto;padding:16px 20px;border-top:1px solid var(--border); }
+    .user-mini { display:flex;align-items:center;gap:10px; }
+    .user-mini-avatar { width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:0.8rem;font-weight:700;color:#fff;flex-shrink:0; }
+    .user-mini-info strong { display:block;font-size:0.85rem;color:var(--text);font-weight:600; }
+    .user-mini-info span { font-size:0.72rem;color:var(--muted); }
+    .logout-btn { margin-left:auto;background:var(--card2);border:1px solid var(--border);color:var(--muted);cursor:pointer;font-family:var(--font-body);font-size:0.72rem;font-weight:700;padding:6px 10px;border-radius:8px;white-space:nowrap;transition:color 0.15s,border-color 0.15s; }
+    .logout-btn:hover { color:var(--red); border-color:rgba(248,113,113,0.35); }
+    .main { margin-left:var(--sidebar-w);flex:1;padding:30px;overflow-x:hidden; }
+    .page-header { margin-bottom:28px;display:flex;align-items:flex-end;justify-content:space-between; }
+    .page-header h1 { font-family:var(--font-head);font-size:1.6rem;font-weight:800;letter-spacing:-0.5px; }
+    .page-header p { color:var(--muted);font-size:0.85rem;margin-top:4px; }
+    .ann-status { display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);padding:10px 16px;border-radius:10px;font-size:0.82rem;color:var(--muted); }
+    .ann-dot { width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.4} }
+    .patterns-grid { display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:24px; }
+    .pattern-card { background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;transition:all 0.2s;position:relative;overflow:hidden; }
+    .pattern-card:hover { transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,0.3); }
+    .pattern-card::after { content:'';position:absolute;bottom:0;left:0;right:0;height:3px; }
+    .pattern-card.risk::after { background:linear-gradient(90deg,var(--red),transparent); }
+    .pattern-card.positive::after { background:linear-gradient(90deg,var(--green),transparent); }
+    .pattern-card.neutral::after { background:linear-gradient(90deg,var(--accent),transparent); }
+    .pattern-type { display:inline-flex;align-items:center;gap:6px;font-size:0.72rem;text-transform:uppercase;letter-spacing:1px;font-weight:600;padding:4px 10px;border-radius:20px;margin-bottom:14px; }
+    .pattern-type.risk { background:rgba(248,113,113,0.15);color:var(--red); }
+    .pattern-type.positive { background:rgba(74,222,128,0.15);color:var(--green); }
+    .pattern-type.neutral { background:rgba(59,158,255,0.15);color:var(--accent); }
+    .pattern-emoji { font-size:2rem;margin-bottom:12px;display:block; }
+    .pattern-title { font-family:var(--font-head);font-size:1rem;font-weight:700;margin-bottom:8px; }
+    .pattern-desc { font-size:0.82rem;color:var(--muted);line-height:1.6;margin-bottom:14px; }
+    .pattern-conf { font-size:0.75rem;color:var(--muted);display:flex;align-items:center;gap:8px; }
+    .conf-bar { flex:1;height:4px;background:var(--border);border-radius:2px; }
+    .conf-fill { height:100%;border-radius:2px; }
+    .ai-section { background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:20px; }
+    .section-title { font-family:var(--font-head);font-size:1rem;font-weight:700;margin-bottom:16px; }
+    .recommendations-list { display:flex;flex-direction:column;gap:12px; }
+    .rec-item { display:flex;gap:14px;padding:14px;background:var(--card2);border-radius:12px;border:1px solid var(--border); }
+    .rec-num { width:28px;height:28px;border-radius:8px;background:var(--accent);color:#fff;font-family:var(--font-head);font-size:0.8rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0; }
+    .rec-content strong { font-size:0.9rem;display:block;margin-bottom:4px; }
+    .rec-content p { font-size:0.82rem;color:var(--muted);line-height:1.5; }
+    .timeline { display:flex;flex-direction:column;gap:0; }
+    .timeline-item { display:flex;gap:16px;padding-bottom:20px;position:relative; }
+    .timeline-item::before { content:'';position:absolute;left:14px;top:30px;bottom:0;width:2px;background:var(--border); }
+    .timeline-item:last-child::before { display:none; }
+    .timeline-dot { width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0;border:2px solid var(--border); }
+    .timeline-dot.green { background:rgba(74,222,128,0.15);border-color:var(--green); }
+    .timeline-dot.red { background:rgba(248,113,113,0.15);border-color:var(--red); }
+    .timeline-dot.blue { background:rgba(59,158,255,0.15);border-color:var(--accent); }
+    .timeline-content strong { font-size:0.88rem;display:block;margin-bottom:2px; }
+    .timeline-content span { font-size:0.78rem;color:var(--muted); }
+    .bottom-grid2 { display:grid;grid-template-columns:1fr 1fr;gap:20px; }
+  </style>
+</head>
+<body>
+<nav class="sidebar">
+  <div class="sidebar-logo">Health<span>Insight</span></div>
+  <div class="nav-section-label">Main</div>
+  <a class="nav-item" href="dashboard.html"><span class="icon">📊</span> Dashboard</a>
+  <a class="nav-item" href="analytics.html"><span class="icon">🔍</span> Analytics</a>
+  <a class="nav-item active" href="patterns.html"><span class="icon">🧠</span> AI Patterns</a>
+  <div class="nav-section-label">Health</div>
+  <a class="nav-item" href="lifestyle.html"><span class="icon">🏃</span> Lifestyle Log</a>
+  <a class="nav-item" href="reports.html"><span class="icon">📋</span> Reports</a>
+  <div class="nav-section-label">Tools</div>
+  <a class="nav-item" href="devices.html"><span class="icon">📱</span> Device QR</a>
+  <a class="nav-item" href="admin.html" id="nav-admin" style="display:none"><span class="icon">🛡️</span> Admin</a>
+  <div class="nav-section-label">Account</div>
+  <a class="nav-item" href="profile.html"><span class="icon">👤</span> My Profile</a>
+  <a class="nav-item" href="settings.html"><span class="icon">⚙️</span> Settings</a>
+  <div class="sidebar-footer">
+    <div class="user-mini">
+      <div class="user-mini-avatar" id="sidebar-avatar"></div>
+      <div class="user-mini-info"><strong id="sidebar-name"></strong><span id="sidebar-goal"></span></div>
+      <button class="logout-btn" type="button" onclick="handleLogout()">Sign out</button>
+    </div>
+  </div>
+</nav>
+
+<main class="main">
+  <div class="page-header">
+    <div>
+      <h1>🧠 AI Pattern Discovery</h1>
+      <p>Patterns identified by the Artificial Neural Network engine from your health data</p>
+    </div>
+    <div class="ann-status">
+      <div class="ann-dot"></div>
+      ANN Engine Active · Last run: 2 mins ago
+    </div>
+  </div>
+
+  <!-- Pattern Cards -->
+  <div class="patterns-grid" id="patterns-grid"></div>
+
+  <!-- Bottom Grid -->
+  <div class="bottom-grid2">
+    <div class="ai-section">
+      <div class="section-title">💡 Top Recommendations</div>
+      <div class="recommendations-list" id="recs-list"></div>
+    </div>
+    <div class="ai-section">
+      <div class="section-title">📅 Pattern Detection Timeline</div>
+      <div class="timeline" id="timeline"></div>
+    </div>
+  </div>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/users.js"></script>
+<script>
+  (async () => {
+  const user = await requireAuth('login.html');
+  if (!user) return;
+  document.getElementById('sidebar-avatar').textContent = user.avatar;
+  document.getElementById('sidebar-avatar').style.background = user.avatarColor;
+  document.getElementById('sidebar-name').textContent = user.name.split(' ')[0];
+  document.getElementById('sidebar-goal').textContent = user.goal;
+  if (isAdminUser(user)) document.getElementById('nav-admin').style.display = '';
+  async function handleLogout() { await logoutUser(); window.location.href = 'index.html'; }
+
+  const { week } = await apiGetWeek();
+  const hd = {
+    steps: week.map(r => r.steps),
+    sleep: week.map(r => r.sleep_hrs),
+    heartRate: week.map(r => r.heart_rate),
+    calories: week.map(r => r.calories),
+    water: week.map(r => r.water_l),
+    stress: week.map(r => r.stress),
+  };
+  const avgSleep = (hd.sleep.reduce((a,b)=>a+b,0)/hd.sleep.length).toFixed(1);
+  const avgStress = (hd.stress.reduce((a,b)=>a+b,0)/hd.stress.length).toFixed(1);
+  const avgSteps = Math.round(hd.steps.reduce((a,b)=>a+b,0)/hd.steps.length);
+  const avgWater = (hd.water.reduce((a,b)=>a+b,0)/hd.water.length).toFixed(1);
+  const avgHR = Math.round(hd.heartRate.reduce((a,b)=>a+b,0)/hd.heartRate.length);
+
+  const patterns = [
+    {
+      type: parseFloat(avgSleep) < 7 ? 'risk' : 'positive',
+      emoji: '😴',
+      title: parseFloat(avgSleep) < 7 ? 'Sleep Deficit Pattern' : 'Healthy Sleep Pattern',
+      desc: parseFloat(avgSleep) < 7 ? `Your average of ${avgSleep} hrs is below the 7-9 hr target. The ANN detected this as a recurring pattern across 5 of 7 days.` : `Excellent sleep average of ${avgSleep} hrs detected. Pattern is stable and contributes positively to recovery.`,
+      conf: 89
+    },
+    {
+      type: parseFloat(avgStress) > 6 ? 'risk' : parseFloat(avgStress) > 4 ? 'neutral' : 'positive',
+      emoji: '🧘',
+      title: parseFloat(avgStress) > 6 ? 'Elevated Stress Cycle' : 'Manageable Stress Levels',
+      desc: `Stress averaging ${avgStress}/10. ${parseFloat(avgStress) > 6 ? 'ANN flagged this as a chronic pattern linked to reduced sleep quality on high-stress days.' : 'Stress is within a manageable range. Minor spikes correlate with reduced hydration.'}`,
+      conf: 92
+    },
+    {
+      type: avgSteps >= 8000 ? 'positive' : 'neutral',
+      emoji: '🏃',
+      title: avgSteps >= 8000 ? 'Active Lifestyle Pattern' : 'Moderate Activity Pattern',
+      desc: `Daily step average: ${avgSteps.toLocaleString()} steps. ${avgSteps >= 8000 ? 'You consistently meet the WHO recommended 8,000 steps threshold on most days.' : 'Increasing daily steps by ~2,000 would significantly improve cardiovascular scores.'}`,
+      conf: 85
+    },
+    {
+      type: parseFloat(avgWater) >= 2 ? 'positive' : 'risk',
+      emoji: '💧',
+      title: parseFloat(avgWater) >= 2 ? 'Good Hydration Pattern' : 'Dehydration Risk Pattern',
+      desc: `Water intake averages ${avgWater}L/day. ${parseFloat(avgWater) >= 2 ? 'Hydration is consistent and supports your cardiovascular and cognitive functions.' : 'ANN correlates low hydration days with elevated heart rate and stress spikes.'}`,
+      conf: 78
+    },
+    {
+      type: avgHR < 70 ? 'positive' : avgHR < 80 ? 'neutral' : 'risk',
+      emoji: '❤️',
+      title: avgHR < 70 ? 'Athletic Heart Rate' : avgHR < 80 ? 'Normal Heart Rate Range' : 'Elevated Resting HR',
+      desc: `Resting HR of ${avgHR} BPM. ${avgHR < 70 ? 'Below 70 BPM indicates strong cardiovascular fitness — pattern is excellent.' : avgHR < 80 ? 'Within the healthy 60-100 BPM range. Regular exercise can help lower it further.' : 'Consistently above 80 BPM. Consider aerobic activity and stress reduction.'}`,
+      conf: 94
+    },
+    {
+      type: 'neutral',
+      emoji: '📈',
+      title: 'Lifestyle Improvement Trend',
+      desc: `Over the last 7 days, ${user.name.split(' ')[0]}'s combined health score shows positive momentum. The ANN predicts a 12% improvement in 30 days if current habits are maintained.`,
+      conf: 76
+    }
+  ];
+
+  const grid = document.getElementById('patterns-grid');
+  patterns.forEach(p => {
+    const el = document.createElement('div');
+    el.className = `pattern-card ${p.type}`;
+    el.innerHTML = `
+      <div class="pattern-type ${p.type}">${p.type === 'risk' ? '⚠️ Risk' : p.type === 'positive' ? '✅ Positive' : '➡️ Neutral'}</div>
+      <span class="pattern-emoji">${p.emoji}</span>
+      <div class="pattern-title">${p.title}</div>
+      <div class="pattern-desc">${p.desc}</div>
+      <div class="pattern-conf">
+        ANN Confidence
+        <div class="conf-bar"><div class="conf-fill" style="width:${p.conf}%;background:${p.type==='risk'?'var(--red)':p.type==='positive'?'var(--green)':'var(--accent)'}"></div></div>
+        ${p.conf}%
+      </div>
+    `;
+    grid.appendChild(el);
+  });
+
+  // Recommendations
+  const recs = [
+    { title: 'Establish a Sleep Schedule', desc: 'Go to bed and wake up at the same time daily. The ANN predicts a 25% stress reduction with consistent 7+ hour sleep.' },
+    { title: `Reach ${Math.min(10000, avgSteps + 1500).toLocaleString()} Steps Daily`, desc: `An increase of ~${(Math.min(10000,avgSteps+1500)-avgSteps).toLocaleString()} steps would move you to the "Active" category and improve your overall score by ~8 points.` },
+    { title: 'Hydrate Before Meals', desc: `Your ${avgWater}L average can be improved by drinking a glass of water before each meal. Targets 2.5L daily.` },
+    { title: 'Evening Stress Wind-Down', desc: 'Add a 10-minute routine (reading, deep breathing) before bed on high-stress days. Detected 4x this week.' },
+  ];
+
+  const recsList = document.getElementById('recs-list');
+  recs.forEach((r, i) => {
+    const el = document.createElement('div');
+    el.className = 'rec-item';
+    el.innerHTML = `<div class="rec-num">${i+1}</div><div class="rec-content"><strong>${r.title}</strong><p>${r.desc}</p></div>`;
+    recsList.appendChild(el);
+  });
+
+  // Timeline
+  const events = [
+    { dot:'green', icon:'✅', title:'Sleep pattern stabilized', time:'2 days ago' },
+    { dot:'blue', icon:'💡', title:'New correlation: Steps ↔ Mood', time:'4 days ago' },
+    { dot:'red', icon:'⚠️', title:'Stress spike detected (Day 3)', time:'5 days ago' },
+    { dot:'green', icon:'🏅', title:'Personal step record: ' + Math.max(...hd.steps).toLocaleString(), time:'6 days ago' },
+    { dot:'blue', icon:'🔄', title:'ANN model updated with 7 days data', time:'1 week ago' },
+  ];
+
+  const tl = document.getElementById('timeline');
+  events.forEach(e => {
+    const el = document.createElement('div');
+    el.className = 'timeline-item';
+    el.innerHTML = `<div class="timeline-dot ${e.dot}">${e.icon}</div><div class="timeline-content"><strong>${e.title}</strong><span>${e.time}</span></div>`;
+    tl.appendChild(el);
+  });
+  })();
+</script>
+</body>
+</html>

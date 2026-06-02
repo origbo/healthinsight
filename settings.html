@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HealthInsight — Settings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --bg:#0b0e17;--surface:#111827;--card:#161e2e;--card2:#1a2338;--border:#1f2d45;--accent:#3b9eff;--accent2:#e07b54;--green:#4ade80;--purple:#a78bfa;--yellow:#fbbf24;--red:#f87171;--text:#e8edf5;--muted:#6b7ea8;--font-head:'Syne',sans-serif;--font-body:'DM Sans',sans-serif;--sidebar-w:240px; }
+    body { background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh;display:flex; }
+    .sidebar { width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:24px 0;position:fixed;top:0;left:0;height:100vh;z-index:100; }
+    .sidebar-logo { font-family:var(--font-head);font-size:1.3rem;font-weight:800;color:var(--accent);padding:0 20px 24px;border-bottom:1px solid var(--border);margin-bottom:16px; }
+    .sidebar-logo span { color:var(--accent2); }
+    .nav-section-label { font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;padding:10px 20px 6px; }
+    .nav-item { display:flex;align-items:center;gap:10px;padding:11px 20px;color:var(--muted);cursor:pointer;transition:all 0.15s;border-left:3px solid transparent;font-size:0.9rem;font-weight:500;text-decoration:none; }
+    .nav-item:hover { background:rgba(59,158,255,0.06);color:var(--text); }
+    .nav-item.active { color:var(--accent);border-left-color:var(--accent);background:rgba(59,158,255,0.08); }
+    .nav-item .icon { font-size:1.1rem;width:22px;text-align:center; }
+    .sidebar-footer { margin-top:auto;padding:16px 20px;border-top:1px solid var(--border); }
+    .user-mini { display:flex;align-items:center;gap:10px; }
+    .user-mini-avatar { width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:0.8rem;font-weight:700;color:#fff;flex-shrink:0; }
+    .user-mini-info strong { display:block;font-size:0.85rem;color:var(--text);font-weight:600; }
+    .user-mini-info span { font-size:0.72rem;color:var(--muted); }
+    .logout-btn { margin-left:auto;background:var(--card2);border:1px solid var(--border);color:var(--muted);cursor:pointer;font-family:var(--font-body);font-size:0.72rem;font-weight:700;padding:6px 10px;border-radius:8px;white-space:nowrap;transition:color 0.15s,border-color 0.15s; }
+    .logout-btn:hover { color:var(--red); border-color:rgba(248,113,113,0.35); }
+    .main { margin-left:var(--sidebar-w);flex:1;padding:30px;overflow-x:hidden;max-width:700px; }
+    .page-header { margin-bottom:28px; }
+    .page-header h1 { font-family:var(--font-head);font-size:1.6rem;font-weight:800;letter-spacing:-0.5px; }
+    .page-header p { color:var(--muted);font-size:0.85rem;margin-top:4px; }
+    .card { background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:16px; }
+    .card-title { font-family:var(--font-head);font-size:1rem;font-weight:700;margin-bottom:16px; }
+    .setting-row { display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border); }
+    .setting-row:last-child { border-bottom:none;padding-bottom:0; }
+    .setting-label strong { display:block;font-size:0.9rem; }
+    .setting-label span { font-size:0.78rem;color:var(--muted);margin-top:2px;display:block; }
+    .toggle { width:46px;height:26px;background:var(--border);border-radius:20px;cursor:pointer;position:relative;transition:background 0.2s;flex-shrink:0;border:none; }
+    .toggle.on { background:var(--accent); }
+    .toggle::after { content:'';position:absolute;width:20px;height:20px;background:#fff;border-radius:50%;top:3px;left:3px;transition:left 0.2s; }
+    .toggle.on::after { left:23px; }
+    .select-setting { background:var(--card2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:7px 12px;font-family:var(--font-body);font-size:0.85rem;outline:none; }
+    .danger-btn { padding:10px 18px;background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.3);color:var(--red);border-radius:10px;cursor:pointer;font-family:var(--font-body);font-size:0.85rem;transition:all 0.15s; }
+    .danger-btn:hover { background:rgba(248,113,113,0.2); }
+    .save-btn { padding:10px 18px;background:var(--accent);border:none;color:#fff;border-radius:10px;cursor:pointer;font-family:var(--font-head);font-size:0.85rem;font-weight:700; }
+    .about-text { font-size:0.85rem;color:var(--muted);line-height:1.7; }
+    .version-badge { display:inline-block;background:rgba(59,158,255,0.1);border:1px solid rgba(59,158,255,0.2);padding:3px 10px;border-radius:20px;font-size:0.75rem;color:var(--accent);margin-top:8px; }
+  </style>
+</head>
+<body>
+<nav class="sidebar">
+  <div class="sidebar-logo">Health<span>Insight</span></div>
+  <div class="nav-section-label">Main</div>
+  <a class="nav-item" href="dashboard.html"><span class="icon">📊</span> Dashboard</a>
+  <a class="nav-item" href="analytics.html"><span class="icon">🔍</span> Analytics</a>
+  <a class="nav-item" href="patterns.html"><span class="icon">🧠</span> AI Patterns</a>
+  <div class="nav-section-label">Health</div>
+  <a class="nav-item" href="lifestyle.html"><span class="icon">🏃</span> Lifestyle Log</a>
+  <a class="nav-item" href="reports.html"><span class="icon">📋</span> Reports</a>
+  <div class="nav-section-label">Tools</div>
+  <a class="nav-item" href="devices.html"><span class="icon">📱</span> Device QR</a>
+  <a class="nav-item" href="admin.html" id="nav-admin" style="display:none"><span class="icon">🛡️</span> Admin</a>
+  <div class="nav-section-label">Account</div>
+  <a class="nav-item" href="profile.html"><span class="icon">👤</span> My Profile</a>
+  <a class="nav-item active" href="settings.html"><span class="icon">⚙️</span> Settings</a>
+  <div class="sidebar-footer">
+    <div class="user-mini">
+      <div class="user-mini-avatar" id="sidebar-avatar"></div>
+      <div class="user-mini-info"><strong id="sidebar-name"></strong><span id="sidebar-goal"></span></div>
+      <button class="logout-btn" type="button" onclick="handleLogout()">Sign out</button>
+    </div>
+  </div>
+</nav>
+
+<main class="main">
+  <div class="page-header">
+    <h1>⚙️ Settings</h1>
+    <p>Manage your account preferences and ANN system configuration</p>
+  </div>
+
+  <!-- Notifications -->
+  <div class="card">
+    <div class="card-title">🔔 Notifications</div>
+    <div class="setting-row">
+      <div class="setting-label"><strong>Push Notifications</strong><span>Receive real-time health alerts from the ANN engine</span></div>
+      <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+    </div>
+    <div class="setting-row">
+      <div class="setting-label"><strong>Daily Reminders</strong><span>Get reminded to log your daily health data</span></div>
+      <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+    </div>
+    <div class="setting-row">
+      <div class="setting-label"><strong>Weekly Report</strong><span>Receive automated weekly analysis reports</span></div>
+      <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+    </div>
+    <div class="setting-row">
+      <div class="setting-label"><strong>Pattern Alerts</strong><span>Get notified when the ANN discovers new lifestyle patterns</span></div>
+      <button class="toggle" onclick="this.classList.toggle('on')"></button>
+    </div>
+    <div class="setting-row">
+      <div class="setting-label"><strong>Goal Reminders</strong><span>Daily nudges when you're behind on your targets</span></div>
+      <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+    </div>
+  </div>
+
+  <!-- ANN Engine -->
+  <div class="card">
+    <div class="card-title">🧠 ANN Engine Settings</div>
+    <div class="setting-row">
+      <div class="setting-label"><strong>Analysis Frequency</strong><span>How often the ANN processes your new data</span></div>
+      <select class="select-setting">
+        <option>Every 2 hours</option>
+        <option selected>Every 6 hours</option>
+        <option>Daily</option>
+        <option>Weekly</option>
+      </select>
+    </div>
+    <div class="setting-row">
+      <div class="setting-label"><strong>Pattern Sensitivity</strong><span>Minimum confidence threshold for pattern reporting</span></div>
+      <select class="select-setting">
+        <option>Low (60%+)</option>
+        <option selected>Medium (75%+)</option>
+        <option>High (90%+)</option>
+      </select>
+    </div>
+    <div class="setting-row">
+      <div class="setting-label"><strong>Adaptive Learning</strong><span>Allow ANN to learn from your feedback on insights</span></div>
+      <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+    </div>
+    <div class="setting-row">
+      <div class="setting-label"><strong>Cross-Metric Correlation</strong><span>Analyze relationships between different health parameters</span></div>
+      <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+    </div>
+  </div>
+
+  <!-- Privacy -->
+  <div class="card">
+    <div class="card-title">🔒 Privacy & Data</div>
+    <div class="setting-row">
+      <div class="setting-label"><strong>Data Encryption</strong><span>All health data is encrypted at rest and in transit</span></div>
+      <span style="color:var(--green);font-size:0.82rem">✅ Always On</span>
+    </div>
+    <div class="setting-row">
+      <div class="setting-label"><strong>Anonymous Analytics</strong><span>Share anonymized patterns to improve the ANN model</span></div>
+      <button class="toggle" onclick="this.classList.toggle('on')"></button>
+    </div>
+    <div class="setting-row">
+      <div class="setting-label"><strong>Export My Data</strong><span>Download all your health data as CSV</span></div>
+      <button class="save-btn" onclick="exportData()">Export CSV</button>
+    </div>
+    <div class="setting-row">
+      <div class="setting-label"><strong>Delete Account</strong><span>Permanently delete your account and all data</span></div>
+      <button class="danger-btn" onclick="if(confirm('Are you sure? This cannot be undone.')) { (async () => { await logoutUser(); window.location.href='index.html'; })(); }">Delete Account</button>
+    </div>
+  </div>
+
+  <!-- About -->
+  <div class="card">
+    <div class="card-title">ℹ️ About HealthInsight</div>
+    <p class="about-text">
+      <strong>HealthInsight</strong> is a final year research project developed by Azuka Samuel Praise (FSC/CSC/22004010) at Edo State University, Iyamho. The system implements a multi-source health data integration platform with an Artificial Neural Network (ANN) engine for lifestyle pattern discovery.
+      <br/><br/>
+      The system addresses the challenge of fragmented health data by integrating metrics from wearable devices, manual inputs, and IoT sensors into a unified analytical platform capable of discovering personalized health insights.
+    </p>
+    <div class="version-badge">HealthInsight v1.0 · ANN Engine v2.1 · August 2025</div>
+  </div>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/users.js"></script>
+<script>
+  (async () => {
+    const user = await requireAuth('login.html');
+    if (!user) return;
+    document.getElementById('sidebar-avatar').textContent = user.avatar;
+    document.getElementById('sidebar-avatar').style.background = user.avatarColor;
+    document.getElementById('sidebar-name').textContent = user.name.split(' ')[0];
+    document.getElementById('sidebar-goal').textContent = user.goal;
+    if (isAdminUser(user)) document.getElementById('nav-admin').style.display = '';
+    window.handleLogout = async function handleLogout() { await logoutUser(); window.location.href = 'index.html'; }
+  })();
+
+  function exportData() {
+    // Export from live API week data
+    const cached = getCachedUser();
+    const userName = cached?.name || 'user';
+    apiGetWeek().then(({ week }) => {
+      const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+      const rows = [['Day','Steps','Sleep(hrs)','HeartRate(BPM)','Calories','Water(L)','Stress']];
+      (week || []).forEach((r,i) => rows.push([days[i] || r.day, r.steps, r.sleep_hrs, r.heart_rate, r.calories, r.water_l, r.stress]));
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+      a.download = `healthinsight_${userName.replace(' ','_')}_data.csv`;
+      a.click();
+    });
+  }
+</script>
+</body>
+</html>

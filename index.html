@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HealthInsight — Your health, clearer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0b0e17;
+      --surface: #111827;
+      --card: #161e2e;
+      --border: #1f2d45;
+      --accent: #3b9eff;
+      --accent2: #e07b54;
+      --text: #e8edf5;
+      --muted: #6b7ea8;
+      --font-head: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 28px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(17,24,39,0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .logo {
+      font-family: var(--font-head);
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-decoration: none;
+      letter-spacing: -0.5px;
+    }
+    .logo span { color: var(--accent2); }
+    .nav-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-family: var(--font-head);
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .btn:hover { border-color: rgba(59,158,255,0.4); color: var(--accent); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #1a7fe8);
+      border-color: transparent;
+      color: #fff;
+    }
+    .btn-primary:hover { color: #fff; opacity: 0.95; }
+    .hero {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 72px 24px 48px;
+      text-align: center;
+    }
+    .hero h1 {
+      font-family: var(--font-head);
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1.1;
+      margin-bottom: 20px;
+    }
+    .hero h1 em {
+      font-style: normal;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.75;
+      max-width: 560px;
+      margin: 0 auto 32px;
+    }
+    .hero-ctas { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 24px 24px 80px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .card h3 {
+      font-family: var(--font-head);
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .card p { color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+    .footer {
+      text-align: center;
+      padding: 28px 16px 40px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      border-top: 1px solid var(--border);
+    }
+    .footer a { color: var(--accent); text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <a class="logo" href="index.html">Health<span>Insight</span></a>
+    <div class="nav-actions">
+      <a class="btn" href="login.html">Log in</a>
+      <a class="btn btn-primary" href="signup.html">Sign up</a>
+      <a class="btn" href="dashboard.html" id="go-dashboard" style="display:none">Dashboard</a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Turn your habits into <em>clear health insight</em></h1>
+    <p>
+      Track steps, sleep, heart rate, and more — then see patterns and weekly reports in one place.
+      Create an account to get started, or log in if you already have one.
+    </p>
+    <div class="hero-ctas">
+      <a class="btn btn-primary" href="signup.html">Create free account</a>
+      <a class="btn" href="login.html">Log in</a>
+    </div>
+  </section>
+
+  <div class="grid">
+    <div class="card">
+      <h3>📊 Dashboard</h3>
+      <p>See your week at a glance with live-updating metrics and charts.</p>
+    </div>
+    <div class="card">
+      <h3>🧠 Patterns</h3>
+      <p>Spot trends across sleep, stress, activity, and hydration.</p>
+    </div>
+    <div class="card">
+      <h3>📋 Reports</h3>
+      <p>Export-friendly weekly summaries for you or your care team.</p>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>HealthInsight · <a href="login.html">Log in</a> · <a href="signup.html">Sign up</a></p>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/users.js"></script>
+  <script>
+    (async () => {
+      const u = await getCurrentUser();
+      if (u) {
+        document.getElementById('go-dashboard').style.display = '';
+        const wrap = document.querySelector('.hero-ctas');
+        wrap.innerHTML = '';
+        const dash = document.createElement('a');
+        dash.className = 'btn btn-primary';
+        dash.href = 'dashboard.html';
+        dash.textContent = 'Go to dashboard';
+        const out = document.createElement('button');
+        out.type = 'button';
+        out.className = 'btn';
+        out.textContent = 'Sign out';
+        out.addEventListener('click', async () => {
+          await logoutUser();
+          window.location.href = 'index.html';
+        });
+        wrap.appendChild(dash);
+        wrap.appendChild(out);
+      }
+    })();
+  </script>
+</body>
+</html>

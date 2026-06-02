@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HealthInsight — Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --bg:#0b0e17;--surface:#111827;--card:#161e2e;--card2:#1a2338;--border:#1f2d45;--accent:#3b9eff;--accent2:#e07b54;--green:#4ade80;--purple:#a78bfa;--yellow:#fbbf24;--red:#f87171;--text:#e8edf5;--muted:#6b7ea8;--font-head:'Syne',sans-serif;--font-body:'DM Sans',sans-serif;--sidebar-w:240px; }
+    body { background:var(--bg); color:var(--text); font-family:var(--font-body); min-height:100vh; display:flex; }
+    .sidebar { width:var(--sidebar-w); background:var(--surface); border-right:1px solid var(--border); display:flex; flex-direction:column; padding:24px 0; position:fixed; top:0; left:0; height:100vh; z-index:100; }
+    .sidebar-logo { font-family:var(--font-head); font-size:1.3rem; font-weight:800; color:var(--accent); padding:0 20px 24px; border-bottom:1px solid var(--border); margin-bottom:16px; }
+    .sidebar-logo span { color:var(--accent2); }
+    .nav-section-label { font-size:0.68rem; color:var(--muted); text-transform:uppercase; letter-spacing:1.5px; padding:10px 20px 6px; }
+    .nav-item { display:flex; align-items:center; gap:10px; padding:11px 20px; color:var(--muted); transition:all 0.15s; border-left:3px solid transparent; font-size:0.9rem; font-weight:500; text-decoration:none; }
+    .nav-item:hover { background:rgba(59,158,255,0.06); color:var(--text); }
+    .nav-item.active { color:var(--accent); border-left-color:var(--accent); background:rgba(59,158,255,0.08); }
+    .nav-item .icon { font-size:1.1rem; width:22px; text-align:center; }
+    .sidebar-footer { margin-top:auto; padding:16px 20px; border-top:1px solid var(--border); }
+    .user-mini { display:flex; align-items:center; gap:10px; }
+    .user-mini-avatar { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-family:var(--font-head); font-size:0.8rem; font-weight:700; color:#fff; flex-shrink:0; background:#111827; border:1px solid var(--border); }
+    .user-mini-info strong { display:block; font-size:0.85rem; color:var(--text); font-weight:600; }
+    .user-mini-info span { font-size:0.72rem; color:var(--muted); }
+    .logout-btn { margin-left:auto;background:var(--card2);border:1px solid var(--border);color:var(--muted);cursor:pointer;font-family:var(--font-body);font-size:0.72rem;font-weight:700;padding:6px 10px;border-radius:8px;white-space:nowrap;transition:color 0.15s,border-color 0.15s; }
+    .logout-btn:hover { color:var(--red); border-color:rgba(248,113,113,0.35); }
+
+    .main { margin-left:var(--sidebar-w); flex:1; padding:30px; overflow-x:hidden; max-width:1100px; }
+    .page-header { margin-bottom:22px; display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+    .page-header h1 { font-family:var(--font-head); font-size:1.6rem; font-weight:800; letter-spacing:-0.5px; }
+    .page-header p { color:var(--muted); font-size:0.85rem; margin-top:4px; }
+    .pill { display:inline-flex; align-items:center; gap:8px; padding:10px 14px; background:var(--card); border:1px solid var(--border); border-radius:999px; color:var(--muted); font-size:0.82rem; }
+    .pill strong { color:var(--text); font-weight:700; }
+
+    .tabs { display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+    .tab { padding:8px 12px; border-radius:10px; background:var(--card); border:1px solid var(--border); color:var(--muted); cursor:pointer; font-family:var(--font-body); font-size:0.85rem; }
+    .tab.active { background:rgba(59,158,255,0.12); border-color:rgba(59,158,255,0.35); color:var(--text); }
+
+    .grid { display:grid; grid-template-columns: 1.2fr 1fr; gap:16px; }
+    @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; }
+    .card-title { font-family:var(--font-head); font-size:1rem; font-weight:700; margin-bottom:12px; }
+    .sub { color:var(--muted); font-size:0.82rem; line-height:1.6; }
+
+    table { width:100%; border-collapse:collapse; }
+    th { font-size:0.7rem; text-transform:uppercase; letter-spacing:1px; color:var(--muted); text-align:left; padding:10px 10px; border-bottom:1px solid var(--border); }
+    td { padding:12px 10px; border-bottom:1px solid rgba(31,45,69,0.5); font-size:0.86rem; vertical-align:top; }
+    .role { display:inline-flex; padding:3px 10px; border-radius:999px; border:1px solid var(--border); background:var(--card2); color:var(--muted); font-size:0.75rem; font-weight:600; }
+    .role.admin { border-color: rgba(251,191,36,0.35); background: rgba(251,191,36,0.12); color: var(--yellow); }
+    .muted { color: var(--muted); }
+
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 12px; border-radius:10px; background:var(--card2); border:1px solid var(--border); color:var(--text); cursor:pointer; font-family:var(--font-head); font-size:0.85rem; font-weight:700; }
+    .btn:hover { border-color: rgba(59,158,255,0.35); color: var(--accent); }
+    .btn-danger { background: rgba(248,113,113,0.10); border-color: rgba(248,113,113,0.25); color: var(--red); }
+    .btn-danger:hover { border-color: rgba(248,113,113,0.45); color: var(--red); }
+    .actions { display:flex; gap:10px; flex-wrap:wrap; }
+    .panel { display:none; }
+    .panel.active { display:block; }
+
+    .toast { position: fixed; bottom: 18px; right: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; color: var(--muted); font-size: 0.85rem; display:none; }
+    .toast.open { display:block; }
+  </style>
+</head>
+<body>
+<nav class="sidebar">
+  <div class="sidebar-logo">Health<span>Insight</span></div>
+
+  <div class="nav-section-label">Main</div>
+  <a class="nav-item" href="dashboard.html"><span class="icon">📊</span> Dashboard</a>
+  <a class="nav-item" href="analytics.html"><span class="icon">🔍</span> Analytics</a>
+  <a class="nav-item" href="patterns.html"><span class="icon">🧠</span> AI Patterns</a>
+
+  <div class="nav-section-label">Health</div>
+  <a class="nav-item" href="lifestyle.html"><span class="icon">🏃</span> Lifestyle Log</a>
+  <a class="nav-item" href="reports.html"><span class="icon">📋</span> Reports</a>
+
+  <div class="nav-section-label">Tools</div>
+  <a class="nav-item" href="devices.html"><span class="icon">📱</span> Device QR</a>
+  <a class="nav-item active" href="admin.html"><span class="icon">🛡️</span> Admin</a>
+
+  <div class="nav-section-label">Account</div>
+  <a class="nav-item" href="profile.html"><span class="icon">👤</span> My Profile</a>
+  <a class="nav-item" href="settings.html"><span class="icon">⚙️</span> Settings</a>
+
+  <div class="sidebar-footer">
+    <div class="user-mini">
+      <div class="user-mini-avatar" id="sidebar-avatar"></div>
+      <div class="user-mini-info"><strong id="sidebar-name"></strong><span id="sidebar-role"></span></div>
+      <button class="logout-btn" type="button" onclick="handleLogout()">Sign out</button>
+    </div>
+  </div>
+</nav>
+
+<main class="main">
+  <div class="page-header">
+    <div>
+      <h1>🛡️ Admin Console</h1>
+      <p>Manage demo users, access tools, and validate page connectivity.</p>
+    </div>
+    <div class="pill">
+      Signed in as <strong id="admin-identity">—</strong>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showPanel('users')">👥 Users</button>
+    <button class="tab" onclick="showPanel('links')">🔗 Links Check</button>
+    <button class="tab" onclick="showPanel('security')">🔒 Security</button>
+  </div>
+
+  <section class="panel active" id="panel-users">
+    <div class="grid">
+      <div class="card">
+        <div class="card-title">👥 Demo users & logins</div>
+        <div class="sub" style="margin-bottom:12px">
+          These are demo credentials stored in <span class="muted"><code>js/users.js</code></span>. For a real site, move auth to a backend.
+        </div>
+        <div class="actions" style="margin-bottom:12px">
+          <button class="btn" onclick="copyAllLogins()">Copy all logins</button>
+          <button class="btn" onclick="togglePasswords()">Toggle passwords</button>
+          <a class="btn" href="devices.html">Open Device QR</a>
+        </div>
+        <div style="overflow:auto;border-radius:12px;border:1px solid var(--border)">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Password</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⚙️ Quick admin actions</div>
+        <div class="sub" style="margin-bottom:14px">
+          These actions only affect your local browser storage (since this is static).
+        </div>
+        <div class="actions">
+          <button class="btn" onclick="logoutUser(); window.location.href='index.html'">Sign out</button>
+          <button class="btn btn-danger" onclick="clearLocalData()">Clear local demo data</button>
+        </div>
+
+        <div style="margin-top:16px;padding:14px;border:1px dashed rgba(59,158,255,0.35);border-radius:14px;background:rgba(59,158,255,0.06)">
+          <div style="font-family:var(--font-head);font-weight:800;margin-bottom:6px">Admin demo login</div>
+          <div class="sub"><span class="muted">Email:</span> <strong>admin@healthinsight.demo</strong></div>
+          <div class="sub"><span class="muted">Password:</span> <strong>admin123</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-links">
+    <div class="card">
+      <div class="card-title">🔗 Page connectivity check</div>
+      <div class="sub" style="margin-bottom:12px">
+        Quick check that core pages exist and can be opened. This does not crawl all links (static site limitation), but it catches missing files.
+      </div>
+      <div class="actions" style="margin-bottom:12px">
+        <button class="btn" onclick="runLinkCheck()">Run check</button>
+      </div>
+      <div id="link-results" class="sub"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-security">
+    <div class="card">
+      <div class="card-title">🔒 Security notes (important)</div>
+      <div class="sub">
+        This project currently stores passwords in front-end JavaScript for demo purposes. If you want this “live” for real users, you’ll need:
+        <br/>- Server-side authentication (hashed passwords, sessions/JWT)
+        <br/>- A database for users + roles
+        <br/>- HTTPS + secure cookie/session settings
+        <br/><br/>
+        I can convert this demo into a real app (Node/Express + SQLite or Firebase) when you’re ready.
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast">Copied</div>
+
+<script src="js/api.js"></script>
+<script src="js/users.js"></script>
+<script>
+  (async () => {
+  const admin = await requireAdmin('dashboard.html');
+  if (!admin) return;
+
+  document.getElementById('sidebar-avatar').textContent = (admin.avatar || 'AD');
+  document.getElementById('sidebar-avatar').style.background = (admin.avatarColor || '#111827');
+  document.getElementById('sidebar-name').textContent = admin.name.split(' ')[0];
+  document.getElementById('sidebar-role').textContent = (admin.role || 'admin').toUpperCase();
+  document.getElementById('admin-identity').textContent = `${admin.name} (${admin.email})`;
+
+  window.handleLogout = async function handleLogout() { await logoutUser(); window.location.href = 'index.html'; }
+
+  let showPw = false;
+  async function renderUsers() {
+    // Live users list (admin-only)
+    let users = [];
+    try {
+      const out = await apiFetch('/api/admin/users');
+      users = out.users.map(u => ({ name: u.name, email: u.email, role: u.role, password: showPw ? '(hidden in live mode)' : '' }));
+    } catch {
+      users = getAllDemoUsers();
+    }
+    const tbody = document.getElementById('users-tbody');
+    tbody.innerHTML = users.map(u => `
+      <tr>
+        <td>${u.name}</td>
+        <td class="muted">${u.email}</td>
+        <td><span class="role ${u.role === 'admin' ? 'admin' : ''}">${(u.role || 'user')}</span></td>
+        <td>${showPw ? `<strong>${u.password}</strong>` : `<span class="muted">••••••</span>`}</td>
+      </tr>
+    `).join('');
+  }
+  renderUsers();
+
+  function togglePasswords() {
+    showPw = !showPw;
+    renderUsers();
+  }
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('open');
+    clearTimeout(window.__toastT);
+    window.__toastT = setTimeout(() => el.classList.remove('open'), 1500);
+  }
+
+  async function copyAllLogins() {
+    const users = getAllDemoUsers();
+    const lines = users.map(u => `${u.name} | ${u.email} | ${u.password} | role=${u.role || 'user'}`).join('\n');
+    try {
+      await navigator.clipboard.writeText(lines);
+      toast('Copied all logins');
+    } catch (e) {
+      toast('Copy failed (browser blocked)');
+      console.log(e);
+    }
+  }
+
+  function clearLocalData() {
+    if (!confirm('Clear localStorage demo data (current session + logs)?')) return;
+    const keys = Object.keys(localStorage);
+    keys.forEach(k => {
+      if (k === 'healthinsight_user' || k.startsWith('healthinsight_logs_')) localStorage.removeItem(k);
+    });
+    toast('Local demo data cleared');
+  }
+
+  function showPanel(key) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    const idx = ({users:0, links:1, security:2})[key] ?? 0;
+    document.querySelectorAll('.tab')[idx].classList.add('active');
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById(`panel-${key}`).classList.add('active');
+  }
+
+  async function runLinkCheck() {
+    const pages = [
+      'index.html','login.html','signup.html','dashboard.html','analytics.html','patterns.html','lifestyle.html','reports.html','profile.html','settings.html','devices.html','admin.html','handoff.html'
+    ];
+    const out = [];
+    for (const p of pages) {
+      try {
+        const res = await fetch(p, { cache: 'no-store' });
+        out.push({ p, ok: res.ok, status: res.status });
+      } catch (e) {
+        out.push({ p, ok: false, status: 'blocked' });
+      }
+    }
+    document.getElementById('link-results').innerHTML = out.map(r => `
+      <div style="display:flex;justify-content:space-between;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--card2);margin-bottom:8px">
+        <div><strong>${r.ok ? '✅' : '❌'} ${r.p}</strong></div>
+        <div class="muted">${r.ok ? 'OK' : ('Status: ' + r.status)}</div>
+      </div>
+    `).join('');
+  }
+  })();
+</script>
+</body>
+</html>
+

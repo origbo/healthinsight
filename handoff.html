@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HealthInsight — Device View</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --bg:#0b0e17;--surface:#111827;--card:#161e2e;--card2:#1a2338;--border:#1f2d45;--accent:#3b9eff;--accent2:#e07b54;--green:#4ade80;--purple:#a78bfa;--yellow:#fbbf24;--red:#f87171;--text:#e8edf5;--muted:#6b7ea8;--font-head:'Syne',sans-serif;--font-body:'DM Sans',sans-serif; }
+    body { background:var(--bg); color:var(--text); font-family:var(--font-body); min-height:100vh; padding:18px; }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom: 14px; }
+    .brand { font-family:var(--font-head); font-weight: 900; letter-spacing: -0.6px; color: var(--accent); }
+    .brand span { color: var(--accent2); }
+    .pill { display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); font-size: 0.82rem; }
+    .h1 { font-family:var(--font-head); font-size: 1.6rem; font-weight: 900; letter-spacing: -0.7px; margin-bottom: 6px; }
+    .sub { color: var(--muted); line-height: 1.6; font-size: 0.9rem; margin-bottom: 14px; }
+    .grid { display:grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (max-width: 680px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+    .title { font-family: var(--font-head); font-weight: 800; margin-bottom: 8px; }
+    .row { display:flex; gap: 10px; flex-wrap:wrap; margin-top: 10px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--card2); color: var(--text); text-decoration:none; font-family: var(--font-head); font-weight: 800; font-size: 0.9rem; }
+    .btn.primary { background: linear-gradient(135deg, var(--accent), #1a7fe8); border-color: rgba(59,158,255,0.35); }
+    .btn:hover { border-color: rgba(59,158,255,0.35); }
+    .metric { display:flex; justify-content:space-between; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--border); background: rgba(59,158,255,0.04); margin-bottom: 8px; }
+    .metric span { color: var(--muted); font-size: 0.8rem; }
+    .metric strong { font-family: var(--font-head); font-weight: 900; }
+    .tiny { font-size: 0.75rem; color: var(--muted); margin-top: 10px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">Health<span>Insight</span></div>
+    <div class="pill" id="device-pill">Device: —</div>
+  </div>
+
+  <div class="h1" id="headline">Loading…</div>
+  <div class="sub" id="subhead">Checking your session.</div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="title">Today at a glance</div>
+      <div id="metrics"></div>
+      <div class="row">
+        <a class="btn primary" href="dashboard.html">Open Dashboard</a>
+        <a class="btn" href="devices.html">Back to QR</a>
+      </div>
+      <div class="tiny">Tip: If you’re not signed in on this device yet, open <code>login.html</code> first.</div>
+    </div>
+
+    <div class="card" id="device-card">
+      <div class="title">Device experience</div>
+      <div class="sub" id="device-copy">—</div>
+      <div class="row">
+        <a class="btn" href="profile.html">Profile</a>
+        <a class="btn" href="reports.html">Report</a>
+        <a class="btn" href="lifestyle.html">Log</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/users.js"></script>
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const device = (params.get('device') || 'phone').toLowerCase();
+  document.getElementById('device-pill').textContent = 'Device: ' + device;
+
+  (async () => {
+  const user = await getCurrentUser();
+  if (!user) {
+    document.getElementById('headline').textContent = 'Sign in required';
+    document.getElementById('subhead').textContent = 'This device is not signed in yet. Open the sign-in page, then come back here.';
+    document.getElementById('metrics').innerHTML = `
+      <div class="metric"><span>Status</span><strong style="color:var(--red)">Signed out</strong></div>
+    `;
+    document.querySelectorAll('a[href="dashboard.html"], a[href="profile.html"], a[href="reports.html"], a[href="lifestyle.html"]').forEach(a => a.href = 'login.html');
+  } else {
+    document.getElementById('headline').textContent = `Hi, ${user.name.split(' ')[0]} 👋`;
+    document.getElementById('subhead').textContent = 'A compact view designed for quick check-ins.';
+
+    const { week } = await apiGetWeek();
+    const avg = (arr) => (Array.isArray(arr) && arr.length ? arr.reduce((a,b)=>a+b,0)/arr.length : 0);
+    const steps = Math.round(avg((week || []).map(r => r.steps)));
+    const sleep = avg((week || []).map(r => r.sleep_hrs)).toFixed(1);
+    const hr = Math.round(avg((week || []).map(r => r.heart_rate)));
+    const water = avg((week || []).map(r => r.water_l)).toFixed(1);
+
+    document.getElementById('metrics').innerHTML = `
+      <div class="metric"><span>Steps (avg)</span><strong style="color:var(--green)">${steps.toLocaleString()}</strong></div>
+      <div class="metric"><span>Sleep (avg)</span><strong style="color:var(--purple)">${sleep} hrs</strong></div>
+      <div class="metric"><span>Resting HR (avg)</span><strong style="color:var(--red)">${hr} BPM</strong></div>
+      <div class="metric"><span>Hydration (avg)</span><strong style="color:var(--accent)">${water} L</strong></div>
+    `;
+  }
+
+  const copy = {
+    phone: 'Phone mode shows quick actions + compact metrics for daily use.',
+    tablet: 'Tablet mode is ideal for presenting charts + reports in a split layout.',
+    watch: 'Watch mode focuses on the essentials: score, alerts, and key numbers.'
+  };
+  document.getElementById('device-copy').textContent = copy[device] || copy.phone;
+  })();
+</script>
+</body>
+</html>
+

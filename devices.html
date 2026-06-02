@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HealthInsight — Device QR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --bg:#0b0e17;--surface:#111827;--card:#161e2e;--card2:#1a2338;--border:#1f2d45;--accent:#3b9eff;--accent2:#e07b54;--green:#4ade80;--purple:#a78bfa;--yellow:#fbbf24;--red:#f87171;--text:#e8edf5;--muted:#6b7ea8;--font-head:'Syne',sans-serif;--font-body:'DM Sans',sans-serif;--sidebar-w:240px; }
+    body { background:var(--bg); color:var(--text); font-family:var(--font-body); min-height:100vh; display:flex; }
+    .sidebar { width:var(--sidebar-w); background:var(--surface); border-right:1px solid var(--border); display:flex; flex-direction:column; padding:24px 0; position:fixed; top:0; left:0; height:100vh; z-index:100; }
+    .sidebar-logo { font-family:var(--font-head); font-size:1.3rem; font-weight:800; color:var(--accent); padding:0 20px 24px; border-bottom:1px solid var(--border); margin-bottom:16px; }
+    .sidebar-logo span { color:var(--accent2); }
+    .nav-section-label { font-size:0.68rem; color:var(--muted); text-transform:uppercase; letter-spacing:1.5px; padding:10px 20px 6px; }
+    .nav-item { display:flex; align-items:center; gap:10px; padding:11px 20px; color:var(--muted); transition:all 0.15s; border-left:3px solid transparent; font-size:0.9rem; font-weight:500; text-decoration:none; }
+    .nav-item:hover { background:rgba(59,158,255,0.06); color:var(--text); }
+    .nav-item.active { color:var(--accent); border-left-color:var(--accent); background:rgba(59,158,255,0.08); }
+    .nav-item .icon { font-size:1.1rem; width:22px; text-align:center; }
+    .sidebar-footer { margin-top:auto; padding:16px 20px; border-top:1px solid var(--border); }
+    .user-mini { display:flex; align-items:center; gap:10px; }
+    .user-mini-avatar { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-family:var(--font-head); font-size:0.8rem; font-weight:700; color:#fff; flex-shrink:0; }
+    .user-mini-info strong { display:block; font-size:0.85rem; color:var(--text); font-weight:600; }
+    .user-mini-info span { font-size:0.72rem; color:var(--muted); }
+    .logout-btn { margin-left:auto;background:var(--card2);border:1px solid var(--border);color:var(--muted);cursor:pointer;font-family:var(--font-body);font-size:0.72rem;font-weight:700;padding:6px 10px;border-radius:8px;white-space:nowrap;transition:color 0.15s,border-color 0.15s; }
+    .logout-btn:hover { color:var(--red); border-color:rgba(248,113,113,0.35); }
+
+    .main { margin-left:var(--sidebar-w); flex:1; padding:30px; overflow-x:hidden; max-width:1100px; }
+    .page-header { margin-bottom:20px; }
+    .page-header h1 { font-family:var(--font-head); font-size:1.6rem; font-weight:800; letter-spacing:-0.5px; }
+    .page-header p { color:var(--muted); font-size:0.85rem; margin-top:4px; line-height:1.6; }
+
+    .grid { display:grid; grid-template-columns: repeat(3, 1fr); gap:16px; margin-top:14px; }
+    @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; }
+    .card-title { font-family:var(--font-head); font-size:1rem; font-weight:700; margin-bottom:8px; display:flex; align-items:center; gap:8px; }
+    .sub { color:var(--muted); font-size:0.82rem; line-height:1.6; margin-bottom:12px; }
+    .qr { width: 180px; height: 180px; background: var(--card2); border: 1px solid var(--border); border-radius: 14px; display:flex; align-items:center; justify-content:center; margin-bottom: 10px; }
+    .link { display:block; font-size:0.82rem; color: var(--accent); word-break: break-all; text-decoration:none; }
+    .link:hover { text-decoration: underline; }
+    .btn-row { display:flex; gap:10px; flex-wrap:wrap; margin-top: 10px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; padding:10px 12px; border-radius:10px; background:var(--card2); border:1px solid var(--border); color:var(--text); cursor:pointer; font-family:var(--font-head); font-size:0.85rem; font-weight:700; text-decoration:none; }
+    .btn:hover { border-color: rgba(59,158,255,0.35); color: var(--accent); }
+  </style>
+</head>
+<body>
+<nav class="sidebar">
+  <div class="sidebar-logo">Health<span>Insight</span></div>
+  <div class="nav-section-label">Main</div>
+  <a class="nav-item" href="dashboard.html"><span class="icon">📊</span> Dashboard</a>
+  <a class="nav-item" href="analytics.html"><span class="icon">🔍</span> Analytics</a>
+  <a class="nav-item" href="patterns.html"><span class="icon">🧠</span> AI Patterns</a>
+  <div class="nav-section-label">Health</div>
+  <a class="nav-item" href="lifestyle.html"><span class="icon">🏃</span> Lifestyle Log</a>
+  <a class="nav-item" href="reports.html"><span class="icon">📋</span> Reports</a>
+  <div class="nav-section-label">Tools</div>
+  <a class="nav-item active" href="devices.html"><span class="icon">📱</span> Device QR</a>
+  <a class="nav-item" href="admin.html" id="nav-admin" style="display:none"><span class="icon">🛡️</span> Admin</a>
+  <div class="nav-section-label">Account</div>
+  <a class="nav-item" href="profile.html"><span class="icon">👤</span> My Profile</a>
+  <a class="nav-item" href="settings.html"><span class="icon">⚙️</span> Settings</a>
+  <div class="sidebar-footer">
+    <div class="user-mini">
+      <div class="user-mini-avatar" id="sidebar-avatar"></div>
+      <div class="user-mini-info"><strong id="sidebar-name"></strong><span id="sidebar-goal"></span></div>
+      <button class="logout-btn" type="button" onclick="handleLogout()">Sign out</button>
+    </div>
+  </div>
+</nav>
+
+<main class="main">
+  <div class="page-header">
+    <h1>📱 Device QR / Barcode Links</h1>
+    <p>
+      Scan a code to open a device-optimized view on phones, tablets, or smartwatches. 
+      This uses simple URL parameters (no backend required).
+    </p>
+    <div class="btn-row">
+      <a class="btn" href="handoff.html?device=phone">Open Phone view</a>
+      <a class="btn" href="handoff.html?device=tablet">Open Tablet view</a>
+      <a class="btn" href="handoff.html?device=watch">Open Watch view</a>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="card-title">📱 Phone</div>
+      <div class="sub">Quick actions + compact cards. Best for daily check-ins.</div>
+      <div class="qr" id="qr-phone"></div>
+      <a class="link" id="link-phone" href="#">—</a>
+    </div>
+    <div class="card">
+      <div class="card-title">💻 Tablet</div>
+      <div class="sub">Split layout optimized for larger touch screens.</div>
+      <div class="qr" id="qr-tablet"></div>
+      <a class="link" id="link-tablet" href="#">—</a>
+    </div>
+    <div class="card">
+      <div class="card-title">⌚ Smartwatch</div>
+      <div class="sub">Minimal view: score + key metrics + alerts.</div>
+      <div class="qr" id="qr-watch"></div>
+      <a class="link" id="link-watch" href="#">—</a>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/users.js"></script>
+<script>
+  (async () => {
+  const user = await requireAuth('login.html');
+  if (!user) return;
+
+  document.getElementById('sidebar-avatar').textContent = user.avatar;
+  document.getElementById('sidebar-avatar').style.background = user.avatarColor;
+  document.getElementById('sidebar-name').textContent = user.name.split(' ')[0];
+  document.getElementById('sidebar-goal').textContent = user.goal;
+  if (isAdminUser(user)) document.getElementById('nav-admin').style.display = '';
+
+  window.handleLogout = async function handleLogout() { await logoutUser(); window.location.href = 'index.html'; }
+
+  function absoluteUrl(pathWithQuery) {
+    const base = window.location.href.split('/').slice(0, -1).join('/') + '/';
+    return new URL(pathWithQuery, base).toString();
+  }
+
+  const targets = [
+    { key: 'phone', el: 'qr-phone', linkEl: 'link-phone', url: absoluteUrl('handoff.html?device=phone') },
+    { key: 'tablet', el: 'qr-tablet', linkEl: 'link-tablet', url: absoluteUrl('handoff.html?device=tablet') },
+    { key: 'watch', el: 'qr-watch', linkEl: 'link-watch', url: absoluteUrl('handoff.html?device=watch') },
+  ];
+
+  targets.forEach(t => {
+    new QRCode(document.getElementById(t.el), {
+      text: t.url,
+      width: 160,
+      height: 160,
+      colorDark: "#e8edf5",
+      colorLight: "#1a2338",
+      correctLevel: QRCode.CorrectLevel.M
+    });
+    const a = document.getElementById(t.linkEl);
+    a.href = t.url;
+    a.textContent = t.url;
+  });
+  })();
+</script>
+</body>
+</html>
+
